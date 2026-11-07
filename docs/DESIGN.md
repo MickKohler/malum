@@ -103,7 +103,8 @@ with steps, formulas (KaTeX), plots and read-aloud; follow-ups keep the conversa
 sample, read aloud automatically, share the window in front, start with Windows.
 The shortcut can be changed there too.
 2026-10-30: release v0.2.0 with the settings window and the changeable shortcut.
-Open: real-world test of voice input, faster answers.
+Open: real-world test of voice input, faster answers, markdown bold in answers, a fix for long
+formulas, CI (GitHub Actions), a GIF of voice input for the README.
 
 ## Decision log
 
