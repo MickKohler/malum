@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { Formula, MathText } from "./Math";
+import { Formula, MathText, RichText, plainText } from "./Math";
 import { Plot } from "./Plot";
 import { MicError, Recorder, type Recording } from "./recorder";
 import { errorMessage, type AskError } from "./errors";
@@ -235,7 +235,7 @@ function App() {
     const id = session.current;
     setVoice("loading");
     try {
-      const wav = await invoke<ArrayBuffer>("speak", { text });
+      const wav = await invoke<ArrayBuffer>("speak", { text: plainText(text) });
       if (id !== session.current) return;
       const player = new Audio(URL.createObjectURL(new Blob([wav], { type: "audio/wav" })));
       player.onended = () => {
@@ -501,16 +501,24 @@ function VoiceButton({ voice, onToggle }: { voice: Voice; onToggle: () => void }
 
 function AnswerView({ answer }: { answer: Answer }) {
   if (answer.needsClarification) {
-    return <p className="clarify">{answer.needsClarification}</p>;
+    return (
+      <p className="clarify">
+        <RichText text={answer.needsClarification} />
+      </p>
+    );
   }
   return (
     <div className="answer">
-      <p className="spoken">{answer.spoken}</p>
+      <p className="spoken">
+        <RichText text={answer.spoken} />
+      </p>
       {answer.steps.length > 0 && (
         <ol className="steps">
           {answer.steps.map((step, i) => (
             <li key={i}>
-              <MathText text={step} />
+              <div className="step">
+                <MathText text={step} />
+              </div>
             </li>
           ))}
         </ol>
