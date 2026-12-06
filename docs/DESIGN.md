@@ -105,8 +105,8 @@ The shortcut can be changed there too.
 2026-10-30: release v0.2.0 with the settings window and the changeable shortcut.
 2026-12-06: CI with GitHub Actions (frontend build, cargo fmt, clippy, Rust tests on Windows).
 Answers show **bold** text, and long inline formulas no longer run out of the panel.
-Open: real-world test of voice input, faster answers, a GIF of voice input for the README,
-tests for the frontend.
+Frontend tests with Vitest (bold and math rendering, plot sampling, error messages), also run in CI.
+Open: real-world test of voice input, faster answers, a GIF of voice input for the README.
 
 ## Decision log
 
@@ -189,3 +189,6 @@ tests for the frontend.
 - 2026-12-06, `**bold**` from the model is rendered instead of changing the prompt: bold helps
   in the steps. The markers are stripped before read-aloud. Each step is wrapped in its own box
   that scrolls sideways, because overflow on the list item itself would hide its number.
+- 2026-12-06, New dev dependency `vitest` for frontend tests. Reason: it uses the existing Vite
+  config, no extra setup. Components are rendered to an HTML string with `react-dom/server`,
+  so no browser emulation (jsdom) is needed. `sample` in Plot.tsx is exported to test it alone.

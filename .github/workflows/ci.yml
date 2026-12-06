@@ -1,4 +1,4 @@
-# Checks every push and pull request: the frontend type-checks and builds,
+# Checks every push and pull request: the frontend tests pass, it type-checks and builds,
 # the Rust code is formatted, has no clippy warnings and its tests pass.
 # Runs on Windows because the backend uses the Win32 API.
 name: CI
@@ -26,6 +26,9 @@ jobs:
 
       - name: Install frontend dependencies
         run: npm ci
+
+      - name: Frontend tests
+        run: npm test
 
       # tsc + vite build. The Rust build also needs the dist folder this creates.
       - name: Type-check and build the frontend

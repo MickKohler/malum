@@ -150,10 +150,11 @@ npm run tauri build   # build the installer
 ```
 
 Every push runs the checks in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on a Windows
-machine: the TypeScript check and frontend build, `cargo fmt`, `clippy` and the Rust tests. To run
-the Rust part locally:
+machine: the frontend tests (Vitest), the TypeScript check and build, `cargo fmt`, `clippy` and the
+Rust tests. To run them locally:
 
 ```powershell
+npm test
 cd src-tauri
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
