@@ -7,6 +7,7 @@
 Hold a shortcut, ask "Explain exercise 1b" or "Plot the function in 2a", let go.<br>
 malum looks at the window you have open, explains it out loud, shows the key formulas and plots functions.
 
+[![CI](https://github.com/MickKohler/malum/actions/workflows/ci.yml/badge.svg)](https://github.com/MickKohler/malum/actions/workflows/ci.yml)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white)](#development)
 [![Built with Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![Rust](https://img.shields.io/badge/Rust-backend-DEA584?logo=rust&logoColor=white)](src-tauri/src)
@@ -146,6 +147,17 @@ Requires Node.js, Rust and the [Tauri prerequisites](https://tauri.app/start/pre
 npm install
 npm run tauri dev     # run
 npm run tauri build   # build the installer
+```
+
+Every push runs the checks in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on a Windows
+machine: the TypeScript check and frontend build, `cargo fmt`, `clippy` and the Rust tests. To run
+the Rust part locally:
+
+```powershell
+cd src-tauri
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
 ```
 
 To try it without your own material, open [`docs/demo/sheet.html`](docs/demo/sheet.html) in a

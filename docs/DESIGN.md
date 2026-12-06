@@ -103,8 +103,10 @@ with steps, formulas (KaTeX), plots and read-aloud; follow-ups keep the conversa
 sample, read aloud automatically, share the window in front, start with Windows.
 The shortcut can be changed there too.
 2026-10-30: release v0.2.0 with the settings window and the changeable shortcut.
-Open: real-world test of voice input, faster answers, markdown bold in answers, a fix for long
-formulas, CI (GitHub Actions), a GIF of voice input for the README.
+2026-12-06: CI with GitHub Actions (frontend build, cargo fmt, clippy, Rust tests on Windows).
+Answers show **bold** text, and long inline formulas no longer run out of the panel.
+Open: real-world test of voice input, faster answers, a GIF of voice input for the README,
+tests for the frontend.
 
 ## Decision log
 
@@ -180,3 +182,10 @@ formulas, CI (GitHub Actions), a GIF of voice input for the README.
   recording goes on. A combination another app has registered never sends a keydown, only the
   keyup, so a keyup without its keydown is reported as "already used". Losing focus (Win+D,
   Alt+Tab) stops recording with a message. Invalid keys no longer leave the old shortcut paused.
+- 2026-12-06, CI on `windows-latest` instead of Linux, because the backend uses the Win32 API
+  through the `windows` crate. Clippy runs with warnings as errors so the code stays clean.
+  No installer is built in CI: a release build takes about 6 minutes and isn't needed to catch
+  mistakes.
+- 2026-12-06, `**bold**` from the model is rendered instead of changing the prompt: bold helps
+  in the steps. The markers are stripped before read-aloud. Each step is wrapped in its own box
+  that scrolls sideways, because overflow on the list item itself would hide its number.
