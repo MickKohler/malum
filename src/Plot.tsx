@@ -7,12 +7,12 @@ const PAD = { left: 8, right: 8, top: 10, bottom: 18 };
 const SAMPLES = 480;
 
 /**if you are actually reading the code, kudos to you :) */
-type Props = { expr: string; xMin: number; xMax: number; label: string };
+export type Props = { expr: string; xMin: number; xMax: number; label: string };
 
 type Curve = { paths: string[]; yMin: number; yMax: number; toX: (x: number) => number; toY: (y: number) => number };
 
 /** Sample the function and return SVG paths. `null` if there is nothing to draw. */
-function sample({ expr, xMin, xMax }: Props): Curve | null {
+export function sample({ expr, xMin, xMax }: Props): Curve | null {
   if (!(xMax > xMin)) return null;
   let fn: (x: number) => unknown;
   try {
