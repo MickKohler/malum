@@ -80,8 +80,16 @@ impl Settings {
     fn repaired(self) -> Self {
         let default = Settings::default();
         Self {
-            voice: if VOICES.iter().any(|(name, _)| *name == self.voice) { self.voice } else { default.voice },
-            shortcut: if parse_shortcut(&self.shortcut).is_ok() { self.shortcut } else { default.shortcut },
+            voice: if VOICES.iter().any(|(name, _)| *name == self.voice) {
+                self.voice
+            } else {
+                default.voice
+            },
+            shortcut: if parse_shortcut(&self.shortcut).is_ok() {
+                self.shortcut
+            } else {
+                default.shortcut
+            },
             ..self
         }
     }
@@ -90,12 +98,20 @@ impl Settings {
 /// A shortcut needs Ctrl, Alt or Win plus one other key. Shift alone is not
 /// enough (Shift+M would block typing a capital M), and Esc closes the overlay.
 pub fn parse_shortcut(text: &str) -> Result<Shortcut, String> {
-    let shortcut: Shortcut =
-        text.parse().map_err(|_| {
-            format!("{} can't be used as a shortcut. Try a letter, number or F-key.", shortcut_label(text))
-        })?;
-    if !shortcut.mods.intersects(Modifiers::CONTROL | Modifiers::ALT | Modifiers::SUPER) {
-        return Err(format!("{} doesn't work: hold Ctrl, Alt or Win too.", shortcut_label(text)));
+    let shortcut: Shortcut = text.parse().map_err(|_| {
+        format!(
+            "{} can't be used as a shortcut. Try a letter, number or F-key.",
+            shortcut_label(text)
+        )
+    })?;
+    if !shortcut
+        .mods
+        .intersects(Modifiers::CONTROL | Modifiers::ALT | Modifiers::SUPER)
+    {
+        return Err(format!(
+            "{} doesn't work: hold Ctrl, Alt or Win too.",
+            shortcut_label(text)
+        ));
     }
     if shortcut.key == Code::Escape {
         return Err("Esc is reserved for closing the overlay.".into());
@@ -131,8 +147,12 @@ fn path(app: &AppHandle) -> Result<PathBuf, String> {
 
 /// A missing or broken file gives the defaults.
 pub fn load(app: &AppHandle) -> Settings {
-    let Ok(path) = path(app) else { return Settings::default() };
-    let Ok(text) = std::fs::read_to_string(&path) else { return Settings::default() };
+    let Ok(path) = path(app) else {
+        return Settings::default();
+    };
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return Settings::default();
+    };
     match serde_json::from_str::<Settings>(&text) {
         Ok(settings) => settings.repaired(),
         Err(err) => {
@@ -145,7 +165,8 @@ pub fn load(app: &AppHandle) -> Settings {
 pub fn save(app: &AppHandle, settings: &Settings) -> Result<(), String> {
     let path = path(app)?;
     if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(|e| format!("Could not create the settings folder: {e}"))?;
+        std::fs::create_dir_all(dir)
+            .map_err(|e| format!("Could not create the settings folder: {e}"))?;
     }
     let text = serde_json::to_string_pretty(settings).map_err(|e| e.to_string())?;
     std::fs::write(&path, text).map_err(|e| format!("Could not save the settings: {e}"))
@@ -158,7 +179,13 @@ mod tests {
     #[test]
     fn missing_fields_get_defaults() {
         let settings: Settings = serde_json::from_str(r#"{ "readAloud": false }"#).unwrap();
-        assert_eq!(settings, Settings { read_aloud: false, ..Settings::default() });
+        assert_eq!(
+            settings,
+            Settings {
+                read_aloud: false,
+                ..Settings::default()
+            }
+        );
     }
 
     #[test]
@@ -181,6 +208,12 @@ mod tests {
     #[test]
     fn default_voice_is_in_the_list() {
         assert!(Settings::default().is_valid());
-        assert!(!Settings { voice: "Nobody".into(), ..Settings::default() }.is_valid());
+        assert!(
+            !Settings {
+                voice: "Nobody".into(),
+                ..Settings::default()
+            }
+            .is_valid()
+        );
     }
 }

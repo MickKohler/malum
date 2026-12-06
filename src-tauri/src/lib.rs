@@ -236,7 +236,12 @@ fn shortcut_released(app: &AppHandle) {
 
 /// Tray icon with menu. Left click shows the overlay, right click shows the menu.
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let shortcut = app.state::<SharedSettings>().lock().unwrap().shortcut.clone();
+    let shortcut = app
+        .state::<SharedSettings>()
+        .lock()
+        .unwrap()
+        .shortcut
+        .clone();
     let open = MenuItem::with_id(app, "open", open_item_text(&shortcut), true, None::<&str>)?;
     let autostart_on = app.autolaunch().is_enabled().unwrap_or(false);
     let autostart = CheckMenuItem::with_id(
@@ -254,7 +259,10 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         app,
         &[&open, &separator, &settings, &autostart, &separator, &quit],
     )?;
-    app.manage(TrayItems { open: open.clone(), autostart: autostart.clone() });
+    app.manage(TrayItems {
+        open: open.clone(),
+        autostart: autostart.clone(),
+    });
 
     let mut tray = TrayIconBuilder::with_id("main")
         .tooltip("malum")
@@ -265,7 +273,11 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             "settings" => open_settings_window(app),
             "autostart" => {
                 // Windows already toggled the check mark.
-                let want = app.state::<TrayItems>().autostart.is_checked().unwrap_or(false);
+                let want = app
+                    .state::<TrayItems>()
+                    .autostart
+                    .is_checked()
+                    .unwrap_or(false);
                 if let Err(err) = apply_autostart(app, want) {
                     eprintln!("{err}");
                 }
@@ -296,8 +308,15 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 /// window then show the real state, also on failure.
 fn apply_autostart(app: &AppHandle, want: bool) -> Result<(), String> {
     let autolaunch = app.autolaunch();
-    let result = if want { autolaunch.enable() } else { autolaunch.disable() };
-    let _ = app.state::<TrayItems>().autostart.set_checked(autolaunch.is_enabled().unwrap_or(false));
+    let result = if want {
+        autolaunch.enable()
+    } else {
+        autolaunch.disable()
+    };
+    let _ = app
+        .state::<TrayItems>()
+        .autostart
+        .set_checked(autolaunch.is_enabled().unwrap_or(false));
     let _ = app.emit("settings-changed", ());
     result.map_err(|err| format!("Could not change autostart: {err}"))
 }
@@ -313,14 +332,15 @@ fn open_settings_window(app: &AppHandle) {
     // Windows (see WebviewWindowBuilder::new), so do it on its own thread.
     let app = app.clone();
     std::thread::spawn(move || {
-        let result = WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App("index.html".into()))
-            .title("malum settings")
-            .inner_size(440.0, 680.0)
-            .resizable(false)
-            .maximizable(false)
-            .theme(Some(Theme::Dark))
-            .center()
-            .build();
+        let result =
+            WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App("index.html".into()))
+                .title("malum settings")
+                .inner_size(440.0, 680.0)
+                .resizable(false)
+                .maximizable(false)
+                .theme(Some(Theme::Dark))
+                .center()
+                .build();
         if let Err(err) = result {
             eprintln!("Could not open the settings: {err}");
         }
@@ -408,7 +428,10 @@ fn get_settings(app: AppHandle) -> SettingsView {
         shortcut_label: settings::shortcut_label(&current.shortcut),
         default_shortcut: settings::DEFAULT_SHORTCUT,
         settings: current,
-        voices: settings::VOICES.iter().map(|&(name, style)| Voice { name, style }).collect(),
+        voices: settings::VOICES
+            .iter()
+            .map(|&(name, style)| Voice { name, style })
+            .collect(),
         has_key: matches!(credentials::load_api_key(), Ok(Some(_))),
         start_with_windows: app.autolaunch().is_enabled().unwrap_or(false),
     }
@@ -417,7 +440,12 @@ fn get_settings(app: AppHandle) -> SettingsView {
 #[tauri::command]
 fn set_settings(app: AppHandle, mut settings: Settings) -> Result<(), String> {
     // The shortcut only changes through `set_shortcut`, which also registers it.
-    settings.shortcut = app.state::<SharedSettings>().lock().unwrap().shortcut.clone();
+    settings.shortcut = app
+        .state::<SharedSettings>()
+        .lock()
+        .unwrap()
+        .shortcut
+        .clone();
     if !settings.is_valid() {
         return Err(format!("Unknown voice: {}", settings.voice));
     }
@@ -429,14 +457,22 @@ fn set_settings(app: AppHandle, mut settings: Settings) -> Result<(), String> {
 
 /// Register the shortcut from the settings, unless it already is.
 fn register_shortcut(app: &AppHandle) -> Result<(), String> {
-    let text = app.state::<SharedSettings>().lock().unwrap().shortcut.clone();
+    let text = app
+        .state::<SharedSettings>()
+        .lock()
+        .unwrap()
+        .shortcut
+        .clone();
     let shortcut = settings::parse_shortcut(&text)?;
     let shortcuts = app.global_shortcut();
     if shortcuts.is_registered(shortcut) {
         return Ok(());
     }
     shortcuts.register(shortcut).map_err(|err| {
-        format!("Could not register the shortcut {}: {err}", settings::shortcut_label(&text))
+        format!(
+            "Could not register the shortcut {}: {err}",
+            settings::shortcut_label(&text)
+        )
     })
 }
 
@@ -444,7 +480,12 @@ fn register_shortcut(app: &AppHandle) -> Result<(), String> {
 /// open the overlay.
 #[tauri::command]
 fn pause_shortcut(app: AppHandle) {
-    let text = app.state::<SharedSettings>().lock().unwrap().shortcut.clone();
+    let text = app
+        .state::<SharedSettings>()
+        .lock()
+        .unwrap()
+        .shortcut
+        .clone();
     if let Ok(shortcut) = settings::parse_shortcut(&text) {
         let _ = app.global_shortcut().unregister(shortcut);
     }
@@ -467,24 +508,30 @@ fn set_shortcut(app: AppHandle, shortcut: String) -> Result<(), String> {
             return Err(err);
         }
     };
-    let old_text = app.state::<SharedSettings>().lock().unwrap().shortcut.clone();
+    let old_text = app
+        .state::<SharedSettings>()
+        .lock()
+        .unwrap()
+        .shortcut
+        .clone();
     let shortcuts = app.global_shortcut();
-    if let Ok(old) = settings::parse_shortcut(&old_text) {
-        if old != new && shortcuts.is_registered(old) {
-            let _ = shortcuts.unregister(old);
-        }
+    if let Ok(old) = settings::parse_shortcut(&old_text)
+        && old != new
+        && shortcuts.is_registered(old)
+    {
+        let _ = shortcuts.unregister(old);
     }
-    if !shortcuts.is_registered(new) {
-        if let Err(err) = shortcuts.register(new) {
-            eprintln!("Could not register {shortcut}: {err}");
-            let _ = register_shortcut(&app);
-            let label = settings::shortcut_label(&shortcut);
-            return Err(if err.to_string().contains("Unknown VKCode") {
-                format!("{label} can't be used as a shortcut. Try a letter, number or F-key.")
-            } else {
-                format!("{label} is already used by Windows or another app. Try a different one.")
-            });
-        }
+    if !shortcuts.is_registered(new)
+        && let Err(err) = shortcuts.register(new)
+    {
+        eprintln!("Could not register {shortcut}: {err}");
+        let _ = register_shortcut(&app);
+        let label = settings::shortcut_label(&shortcut);
+        return Err(if err.to_string().contains("Unknown VKCode") {
+            format!("{label} can't be used as a shortcut. Try a letter, number or F-key.")
+        } else {
+            format!("{label} is already used by Windows or another app. Try a different one.")
+        });
     }
     let settings = {
         let state = app.state::<SharedSettings>();
@@ -492,7 +539,10 @@ fn set_shortcut(app: AppHandle, shortcut: String) -> Result<(), String> {
         settings.shortcut = shortcut;
         settings.clone()
     };
-    let _ = app.state::<TrayItems>().open.set_text(open_item_text(&settings.shortcut));
+    let _ = app
+        .state::<TrayItems>()
+        .open
+        .set_text(open_item_text(&settings.shortcut));
     let _ = app.emit("settings-changed", ());
     settings::save(&app, &settings)
 }
@@ -536,13 +586,21 @@ async fn ask(
     let (screenshot, history, session) = {
         let state = app.state::<SharedState>();
         let state = state.lock().unwrap();
-        (state.screenshot.clone(), state.history.clone(), state.session)
+        (
+            state.screenshot.clone(),
+            state.history.clone(),
+            state.session,
+        )
     };
 
     // The screenshot goes with the first question only; after that it is in the history.
     let screenshot = screenshot.filter(|_| history.is_empty());
     let audio = audio.as_deref().zip(audio_mime.as_deref());
-    let step = gemini::user_step(question.as_deref(), audio, screenshot.as_deref().map(Vec::as_slice));
+    let step = gemini::user_step(
+        question.as_deref(),
+        audio,
+        screenshot.as_deref().map(Vec::as_slice),
+    );
 
     let (answer, step) = cancellable(&app, async move {
         let (answer, raw) = gemini::ask(&key, &history, &step).await?;
@@ -563,7 +621,9 @@ async fn wait_for_capture(app: &AppHandle) {
         if !app.state::<SharedState>().lock().unwrap().capturing {
             return;
         }
-        let _ = tauri::async_runtime::spawn_blocking(|| std::thread::sleep(Duration::from_millis(20))).await;
+        let _ =
+            tauri::async_runtime::spawn_blocking(|| std::thread::sleep(Duration::from_millis(20)))
+                .await;
     }
 }
 
@@ -571,7 +631,12 @@ async fn wait_for_capture(app: &AppHandle) {
 #[tauri::command]
 async fn screenshot_preview(app: AppHandle) -> tauri::ipc::Response {
     wait_for_capture(&app).await;
-    let png = app.state::<SharedState>().lock().unwrap().screenshot.clone();
+    let png = app
+        .state::<SharedState>()
+        .lock()
+        .unwrap()
+        .screenshot
+        .clone();
     tauri::ipc::Response::new(png.map(|p| p.to_vec()).unwrap_or_default())
 }
 
@@ -588,7 +653,11 @@ async fn speak(app: AppHandle, text: String) -> Result<tauri::ipc::Response, Ask
         .map_err(AskError::Failed)?
         .ok_or(AskError::KeyMissing)?;
     let voice = app.state::<SharedSettings>().lock().unwrap().voice.clone();
-    let wav = cancellable(&app, async move { gemini::speak(&key, &text, &voice).await }).await?;
+    let wav = cancellable(
+        &app,
+        async move { gemini::speak(&key, &text, &voice).await },
+    )
+    .await?;
     Ok(tauri::ipc::Response::new(wav))
 }
 
@@ -599,7 +668,11 @@ async fn cancellable<T: Send + 'static>(
 ) -> Result<T, AskError> {
     let task = tauri::async_runtime::spawn(future);
     let abort = task.inner().abort_handle();
-    app.state::<SharedState>().lock().unwrap().cancel.push(Box::new(move || abort.abort()));
+    app.state::<SharedState>()
+        .lock()
+        .unwrap()
+        .cancel
+        .push(Box::new(move || abort.abort()));
     task.await.unwrap_or(Err(AskError::Cancelled))
 }
 
@@ -664,10 +737,10 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             // Closed while recording a new shortcut: turn the current one back on.
-            if let WindowEvent::Destroyed = event {
-                if window.label() == "settings" {
-                    let _ = register_shortcut(window.app_handle());
-                }
+            if let WindowEvent::Destroyed = event
+                && window.label() == "settings"
+            {
+                let _ = register_shortcut(window.app_handle());
             }
             if let WindowEvent::Focused(false) = event {
                 if window.label() != "main" {

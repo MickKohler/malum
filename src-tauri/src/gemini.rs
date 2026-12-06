@@ -11,7 +11,11 @@ const ENDPOINT: &str = "https://generativelanguage.googleapis.com/v1beta/interac
 
 /// Order of attempts when a model is overloaded (503). Will move to the settings.
 const MODELS: [&str; 3] = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.6-flash"];
-const TTS_MODELS: [&str; 3] = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"];
+const TTS_MODELS: [&str; 3] = [
+    "gemini-3.8-flash-tts",
+    "gemini-3.8-flash-lite-tts",
+    "gemini-3.8-flash-tts",
+];
 const RETRY_PAUSE: Duration = Duration::from_secs(2);
 const TIMEOUT: Duration = Duration::from_secs(60);
 
@@ -84,7 +88,11 @@ fn schema() -> Value {
 const AUDIO_QUESTION: &str = "The question is in the attached voice recording. Answer in the language that is spoken. If the recording is unintelligible or empty, set needsClarification.";
 
 /// A user message: typed question or voice recording, with the screenshot the first time.
-pub fn user_step(question: Option<&str>, audio: Option<(&[u8], &str)>, screenshot: Option<&[u8]>) -> Value {
+pub fn user_step(
+    question: Option<&str>,
+    audio: Option<(&[u8], &str)>,
+    screenshot: Option<&[u8]>,
+) -> Value {
     let b64 = |bytes: &[u8]| base64::engine::general_purpose::STANDARD.encode(bytes);
     let mut content = vec![json!({ "type": "text", "text": question.unwrap_or(AUDIO_QUESTION) })];
     if let Some((bytes, mime)) = audio {
@@ -145,7 +153,11 @@ pub async fn speak(key: &str, text: &str, voice: &str) -> Result<Vec<u8>, AskErr
 }
 
 /// Send a request; on overload (503) retry with the next model in the list.
-async fn post(key: &str, models: &[&str], body: impl Fn(&str) -> Value) -> Result<String, AskError> {
+async fn post(
+    key: &str,
+    models: &[&str],
+    body: impl Fn(&str) -> Value,
+) -> Result<String, AskError> {
     let client = reqwest::Client::builder()
         .timeout(TIMEOUT)
         .build()
@@ -191,8 +203,8 @@ async fn post(key: &str, models: &[&str], body: impl Fn(&str) -> Value) -> Resul
 
 /// Content blocks of one type ("text", "audio") from the output steps.
 fn output_blocks(body: &str, kind: &str) -> Result<Vec<Value>, AskError> {
-    let interaction: Value =
-        serde_json::from_str(body).map_err(|e| AskError::Failed(format!("Unreadable response: {e}")))?;
+    let interaction: Value = serde_json::from_str(body)
+        .map_err(|e| AskError::Failed(format!("Unreadable response: {e}")))?;
     Ok(interaction["steps"]
         .as_array()
         .into_iter()
@@ -212,7 +224,11 @@ fn parse_answer(body: &str) -> Result<(Answer, String), AskError> {
     let mut answer: Answer = serde_json::from_str(&text)
         .map_err(|e| AskError::Failed(format!("Response has the wrong format: {e}")))?;
     answer.formulas = answer.formulas.iter().map(|f| repair_latex(f)).collect();
-    answer.steps = answer.steps.iter().map(|s| repair_inline_latex(s)).collect();
+    answer.steps = answer
+        .steps
+        .iter()
+        .map(|s| repair_inline_latex(s))
+        .collect();
     Ok((answer, text))
 }
 
@@ -238,7 +254,13 @@ fn repair_latex(tex: &str) -> String {
 fn repair_inline_latex(text: &str) -> String {
     text.split('$')
         .enumerate()
-        .map(|(i, part)| if i % 2 == 1 { repair_latex(part) } else { part.to_owned() })
+        .map(|(i, part)| {
+            if i % 2 == 1 {
+                repair_latex(part)
+            } else {
+                part.to_owned()
+            }
+        })
         .collect::<Vec<_>>()
         .join("$")
 }

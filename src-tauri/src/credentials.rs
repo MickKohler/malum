@@ -17,7 +17,9 @@ pub fn load_api_key() -> Result<Option<String>, String> {
         Ok(()) => {
             let blob = unsafe {
                 let c = &*cred;
-                let bytes = std::slice::from_raw_parts(c.CredentialBlob, c.CredentialBlobSize as usize).to_vec();
+                let bytes =
+                    std::slice::from_raw_parts(c.CredentialBlob, c.CredentialBlobSize as usize)
+                        .to_vec();
                 CredFree(cred as *const _);
                 bytes
             };
@@ -43,8 +45,7 @@ pub fn save_api_key(key: &str) -> Result<(), String> {
         Persist: CRED_PERSIST_LOCAL_MACHINE,
         ..Default::default()
     };
-    unsafe { CredWriteW(&cred, 0) }
-        .map_err(|e| format!("Could not save the key: {}", e.message()))
+    unsafe { CredWriteW(&cred, 0) }.map_err(|e| format!("Could not save the key: {}", e.message()))
 }
 
 /// Removing a key that isn't there is fine.
